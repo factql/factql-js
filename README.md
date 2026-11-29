@@ -29,8 +29,8 @@ const sample = await (await fetch("https://api.factql.ai/sample")).json();
 const factql = new FactQL({ apiKey: sample.api_key, endUserId: "readme-demo" });
 
 const res = await factql.ask(sample.suggested_questions[0], { workspaceId: sample.workspace_id });
-if (res.declined) console.log("No answer:", res.explanation);
-else console.log(res.explanation, res.sql, res.data?.rows, res.lineage?.text);
+if (res.result === "success") console.log(res.explanation, res.sql, res.data?.rows, res.lineage?.text);
+else console.log("No answer:", res.explanation ?? res.error);
 ```
 
 The sample key can only ask questions and is limited to a few a minute per IP address.
@@ -41,7 +41,7 @@ The sample key can only ask questions and is limited to a few a minute per IP ad
 
 | Field | What it is |
 |---|---|
-| `declined` | Added by this client. `true` when FactQL gave no answer. |
+| `declined` | Added by this client. `true` when FactQL chose not to answer rather than guess (`kind: "decline"`). A `result` of `"error"` without it is a failure. |
 | `result` | `"success"`, or another value when there is no data answer, such as `"needs_clarification"`. |
 | `type` | How the question was answered: `text2sql`, `analytics` or `rag`. |
 | `sql` | The query that ran. |
@@ -66,7 +66,7 @@ if (res.declined) {
 }
 ```
 
-Don't retry a declined question unchanged; the answer will be the same.
+Don't retry a declined question unchanged; the answer will be the same. A `result: "error"` with `declined: false` is a failure, not a decline: show `res.error`, and trying again later may work.
 
 ## Errors
 
@@ -107,7 +107,7 @@ for await (const e of factql.stream("Revenue by month this year?", { clientId: c
   if (e.event === "status") console.log("…", e.data.message ?? e.data.stage);
   if (e.event === "final") {
     sessionId = e.data.sessionId;
-    console.log(e.data.declined ? e.data.error?.message : e.data.explanation, e.data.rows);
+    console.log(e.data.error ? e.data.error.message : e.data.explanation, e.data.rows);
   }
 }
 // Follow up in the same chat:
@@ -115,7 +115,7 @@ for await (const e of factql.stream("And last year?", { clientId: client_id, ses
 ```
 
 - `final` carries `declined`, `sessionId`, `sql` (the query that ran), `columns`, `rows`, `lineage`, `explanation`, the last `error` event and the last `done` event. The server can send `done` twice; use `final` and you don't have to track that.
-- Once the stream has started, a decline arrives as an `error` event and `final.declined` is `true`. A spend cap or a "too many answers in flight" limit arrives as an `error` event carrying `status` 402 or 429; this client throws those as `SpendCapError` / `RateLimitError`, the same as `ask()`.
+- Once the stream has started, a decline or a failure arrives as an `error` event and lands in `final.error`; `final.declined` is `true` only for a decline. A spend cap or a "too many answers in flight" limit arrives as an `error` event carrying `status` 402 or 429; this client throws those as `SpendCapError` / `RateLimitError`, the same as `ask()`.
 - Ask-only keys must send an end user id (`endUserId`) on this route. Each end user's chats are private to them.
 - Pass `signal` to cancel. Breaking out of the loop closes the connection.
 

@@ -65,7 +65,10 @@ export interface ResultData {
  * (for example `"error"`, `"needs_clarification"`, `"out_of_scope"`).
  */
 export interface AskResult {
-  /** Added by this client: `true` when FactQL gave no answer (`result: "error"`). Not thrown. */
+  /**
+   * Added by this client: `true` when FactQL chose not to answer rather than guess
+   * (`kind: "decline"`). Not thrown. Any other `result: "error"` is a failure, not a decline.
+   */
   declined: boolean;
   /** How the question was answered: `text2sql`, `analytics` or `rag`. */
   type?: string;
@@ -148,7 +151,7 @@ export interface StreamDoneData {
 
 /** Assembled by this client from the events above once the stream ends. Always the last item. */
 export interface StreamFinal {
-  /** `true` when the stream carried an `error` event: FactQL gave no answer. */
+  /** `true` when FactQL chose not to answer (`kind: "decline"`). A failure sets `error` and leaves this `false`. */
   declined: boolean;
   sessionId?: string;
   /** The query that ran. */
@@ -157,7 +160,7 @@ export interface StreamFinal {
   rows?: unknown[][];
   lineage?: Lineage;
   explanation?: string;
-  /** The last `error` event, when `declined`. */
+  /** The last `error` event: a decline or a failure. */
   error?: StreamErrorData;
   /** The last `done` event. */
   done?: StreamDoneData;
@@ -228,6 +231,11 @@ export function errorFor(status: number, body: unknown, headers?: Headers): Fact
     : code ?? `HTTP ${status}`;
   const Cls = ERRORS[status] ?? FactQLError;
   return new Cls(status, message, { code, retryAfter: parseRetryAfter(headers?.get("retry-after") ?? null), body });
+}
+
+/** FactQL chose not to answer rather than guess. Same rule as the FactQL MCP server. */
+function isDecline(d: { kind?: unknown; decline_reason?: unknown }): boolean {
+  return d.kind === "decline" || !!d.decline_reason;
 }
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -311,7 +319,7 @@ export class FactQL {
       signal: opts.signal,
     });
     const body = (await res.json()) as Omit<AskResult, "declined">;
-    return { ...body, declined: body.result === "error" || body.error != null };
+    return { ...body, declined: isDecline(body) };
   }
 
   /** What this key is and where it points: tenant (`client_id`), workspaces, plan (`GET /whoami`). */
@@ -356,7 +364,7 @@ export class FactQL {
           final.lineage = d.lineage ?? final.lineage;
           final.sql ??= d.sql;
           final.explanation ??= d.explanation;
-          if (d.result === "error") final.declined = true;
+          if (d.result === "error" && isDecline(d)) final.declined = true;
           break;
         case "done":
           final.done = d;
@@ -364,7 +372,7 @@ export class FactQL {
           break;
         case "error":
           if (d.status === 402 || d.status === 429) throw errorFor(d.status, { detail: d });
-          final.declined = true;
+          final.declined = isDecline(d);
           final.error = d;
           break;
       }

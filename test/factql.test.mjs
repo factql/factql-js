@@ -112,6 +112,18 @@ test("ask: a decline is a normal result, not an exception", async () => {
   assert.equal(r.explanation, DECLINE.explanation);
 });
 
+test("ask: a failure is not a decline", async () => {
+  mockFetch(() => json({ type: "text2sql", result: "error", error: "Error in text2sql agent. Trace: abc" }));
+  const client = new FactQL({ apiKey: KEY });
+  const r = await client.ask("q");
+  assert.equal(r.declined, false);
+  assert.equal(r.result, "error");
+  const out = await runTool(client, { question: "q" });
+  assert.equal(out.declined, false);
+  assert.equal(out.result, "error");
+  assert.match(out.note, /do not supply a figure/);
+});
+
 test("ask: a clarifying question is not a decline", async () => {
   mockFetch(() => json({ type: "text2sql", result: "needs_clarification", explanation: "Which table?" }));
   const r = await new FactQL({ apiKey: KEY }).ask("it");
@@ -281,6 +293,14 @@ test("stream: an error event is a decline in the final payload", async () => {
   const final = events.at(-1).data;
   assert.equal(final.declined, true);
   assert.equal(final.error.decline_reason, "no_safe_sql");
+});
+
+test("stream: an error event without kind is a failure, not a decline", async () => {
+  mockFetch(() => sse(['event: error\ndata: {"message": "Error in text2sql agent. Trace: abc"}\n\n']));
+  const events = await collect(new FactQL({ apiKey: KEY }).stream("?", { clientId: "c" }));
+  const final = events.at(-1).data;
+  assert.equal(final.declined, false);
+  assert.match(final.error.message, /Trace/);
 });
 
 test("stream: a spend-cap error event is thrown as SpendCapError", async () => {

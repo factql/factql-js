@@ -52,6 +52,8 @@ export type ToolOutput =
   | {
       declined: false;
       result?: string;
+      /** Why there is no answer, when `result` is `"error"`. */
+      reason?: string;
       answer?: string;
       query?: string;
       columns?: string[];
@@ -66,6 +68,10 @@ export const DECLINED_NOTE =
   "FactQL could not verify an answer, so it gave none rather than guess. This is deliberate, " +
   "not a tool failure: tell the user the reason and do not supply a figure yourself.";
 
+export const ERROR_NOTE =
+  "FactQL could not produce an answer to this question. Tell the user the reason and do not " +
+  "supply a figure yourself.";
+
 /** Run one tool call. HTTP errors (401, 402, 429, 503 ...) are thrown as `FactQLError`s. */
 export async function runTool(client: FactQL, args: ToolArgs, opts: RunToolOptions = {}): Promise<ToolOutput> {
   const { maxRows = 50, ...askOpts } = opts;
@@ -77,6 +83,9 @@ export async function runTool(client: FactQL, args: ToolArgs, opts: RunToolOptio
       ...(r.decline_reason && { decline_reason: r.decline_reason }),
       note: DECLINED_NOTE,
     };
+  }
+  if (r.result === "error") {
+    return { declined: false, result: "error", reason: r.error ?? r.explanation ?? "FactQL failed.", note: ERROR_NOTE };
   }
   const rows = r.data?.rows ?? [];
   const out: ToolOutput = {
