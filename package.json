@@ -1,0 +1,68 @@
+{
+  "name": "factql",
+  "version": "0.1.0",
+  "description": "TypeScript client for the FactQL API: ask a question about your data and get the answer with the query that ran, the rows and the lineage, or a decline with a reason.",
+  "keywords": [
+    "factql",
+    "text-to-sql",
+    "nl2sql",
+    "analytics",
+    "postgres",
+    "mysql",
+    "duckdb",
+    "ai-tools",
+    "verified-answers"
+  ],
+  "license": "MIT",
+  "author": "FactQL <ask@factql.ai>",
+  "homepage": "https://docs.factql.ai",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tool": {
+      "types": "./dist/tool.d.ts",
+      "default": "./dist/tool.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "default": "./dist/ai.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "ai": "^5.0.0 || ^6.0.0 || ^7.0.0",
+    "zod": "^3.25.76 || ^4.1.8"
+  },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "ai": "^7.0.184",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}
