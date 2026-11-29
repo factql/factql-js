@@ -9,9 +9,9 @@ import {
   RateLimitError,
   UnavailableError,
   parseSSE,
-} from "factql";
-import { factqlTool, factqlFunction, inputSchema, runTool, DECLINED_NOTE } from "factql/tool";
-import { factqlAiTool } from "factql/ai";
+} from "@factql/factql";
+import { factqlTool, factqlFunction, inputSchema, runTool, DECLINED_NOTE } from "@factql/factql/tool";
+import { factqlAiTool } from "@factql/factql/ai";
 
 const KEY = "fl_test_key";
 let calls;

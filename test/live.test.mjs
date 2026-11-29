@@ -4,7 +4,7 @@
 // suggested (cached) question once and never retries.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FactQL, RateLimitError } from "factql";
+import { FactQL, RateLimitError } from "@factql/factql";
 
 const BASE = process.env.FACTQL_BASE_URL || "https://api.factql.ai";
 

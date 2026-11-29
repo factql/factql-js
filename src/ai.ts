@@ -1,7 +1,7 @@
 /**
  * FactQL as a Vercel AI SDK tool. Needs the optional peer dependency `ai` (v5+).
  *
- *   import { factqlAiTool } from "factql/ai";
+ *   import { factqlAiTool } from "@factql/factql/ai";
  *   tools: { factql: factqlAiTool(client, { workspaceId }) }
  */
 import { jsonSchema, tool, type Tool } from "ai";

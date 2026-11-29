@@ -1,5 +1,5 @@
 {
-  "name": "factql",
+  "name": "@factql/factql",
   "version": "0.1.0",
   "description": "TypeScript client for the FactQL API: ask a question about your data and get the answer with the query that ran, the rows and the lineage, or a decline with a reason.",
   "keywords": [

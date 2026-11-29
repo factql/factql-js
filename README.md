@@ -1,4 +1,4 @@
-# factql
+# @factql/factql
 
 TypeScript client for the [FactQL](https://factql.ai/?ref=npm) API. FactQL is the harness around the model.
 
@@ -15,7 +15,7 @@ Built for developers putting AI near real data: AI apps, agents and internal too
 ## Install
 
 ```sh
-npm install factql
+npm install @factql/factql
 ```
 
 ## Quickstart
@@ -23,7 +23,7 @@ npm install factql
 This runs as-is on FactQL's public sample data (a film-rental database). Swap in your own key from [factql.ai](https://factql.ai/?ref=npm) to ask about your data.
 
 ```js
-import { FactQL } from "factql";
+import { FactQL } from "@factql/factql";
 
 const sample = await (await fetch("https://api.factql.ai/sample")).json();
 const factql = new FactQL({ apiKey: sample.api_key, endUserId: "readme-demo" });
@@ -81,7 +81,7 @@ Anything other than a 2xx response is thrown as a `FactQLError` (or a subclass),
 | other | `FactQLError` | For example 403 (`code: "email_unverified"`, or the key can't reach this tenant) or 422 (`code: "no_data"` when the workspace has no data yet). |
 
 ```js
-import { RateLimitError, SpendCapError } from "factql";
+import { RateLimitError, SpendCapError } from "@factql/factql";
 
 try {
   await factql.ask("Revenue by month this year?");
@@ -121,13 +121,13 @@ for await (const e of factql.stream("And last year?", { clientId: client_id, ses
 
 ## Tool adapters
 
-### Any tool-calling model: `factql/tool`
+### Any tool-calling model: `@factql/factql/tool`
 
 A plain JSON-schema tool definition and `runTool()`, which runs a call and returns an object a model can read: the answer, the query that ran, up to 50 rows, the lineage, and a clear note when FactQL declined so the model doesn't supply a figure itself.
 
 ```js
-import { FactQL } from "factql";
-import { factqlTool, factqlFunction, runTool } from "factql/tool";
+import { FactQL } from "@factql/factql";
+import { factqlTool, factqlFunction, runTool } from "@factql/factql/tool";
 
 const factql = new FactQL({ apiKey: process.env.FACTQL_API_KEY });
 
@@ -142,14 +142,14 @@ const output = await runTool(factql, toolCall.arguments, { workspaceId: "…", m
 
 The workspace is set by your app (`workspaceId`), not chosen by the model. HTTP errors are thrown as above.
 
-### Vercel AI SDK: `factql/ai`
+### Vercel AI SDK: `@factql/factql/ai`
 
 Needs `ai` (v5 or later) installed; it is an optional peer dependency, imported only by this subpath.
 
 ```js
 import { generateText, stepCountIs } from "ai";
-import { FactQL } from "factql";
-import { factqlAiTool } from "factql/ai";
+import { FactQL } from "@factql/factql";
+import { factqlAiTool } from "@factql/factql/ai";
 
 const factql = new FactQL({ apiKey: process.env.FACTQL_API_KEY });
 
