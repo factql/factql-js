@@ -16,6 +16,13 @@
   "license": "MIT",
   "author": "FactQL <ask@factql.ai>",
   "homepage": "https://docs.factql.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/factql/factql-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/factql/factql-js/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {
